@@ -1,0 +1,48 @@
+# Unity generated folders
+/Library/
+/Temp/
+/Obj/
+/Build/
+/Builds/
+/Logs/
+/UserSettings/
+
+# Unity generated files
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Unity crash and memory captures
+/sysinfo.txt
+*.stackdump
+*.dmp
+*.mdmp
+
+# Asset import cache
+*.pidb.meta
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+.git-home/
+
+# Visual Studio / Rider
+.vs/
+*.DotSettings.user
+
+# Local build artifacts
+*.apk
+*.aab
+*.unitypackage
