@@ -27,6 +27,9 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         public Quaternion RestLocalRotation;
         public Quaternion BaseDelta = Quaternion.identity;
         public Quaternion WaveDelta = Quaternion.identity;
+        public Quaternion BowTransitDelta = Quaternion.identity;
+        public Quaternion BowDelta = Quaternion.identity;
+        public Quaternion BowFingerDelta = Quaternion.identity;
     }
 
     [Header("Rig")]
@@ -47,6 +50,7 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
     [SerializeField] private Vector2 idleGestureDuration = new Vector2(0.9f, 1.8f);
 
     private readonly Dictionary<Transform, PoseBone> poseBones = new Dictionary<Transform, PoseBone>();
+    private readonly List<PoseBone> rightBowFingerBones = new List<PoseBone>();
     private PoseBone hips;
     private PoseBone spine;
     private PoseBone chest;
@@ -226,6 +230,22 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         rightLowerArm = Register(animator.GetBoneTransform(HumanBodyBones.RightLowerArm));
         leftHand = Register(animator.GetBoneTransform(HumanBodyBones.LeftHand));
         rightHand = Register(animator.GetBoneTransform(HumanBodyBones.RightHand));
+
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightThumbProximal), Quaternion.Euler(4f, -5f, 2f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightThumbIntermediate), Quaternion.Euler(6f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightThumbDistal), Quaternion.Euler(4f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightIndexProximal), Quaternion.Euler(8f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightIndexIntermediate), Quaternion.Euler(7f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightIndexDistal), Quaternion.Euler(5f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal), Quaternion.Euler(8f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightMiddleIntermediate), Quaternion.Euler(7f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightMiddleDistal), Quaternion.Euler(5f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightRingProximal), Quaternion.Euler(7f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightRingIntermediate), Quaternion.Euler(6f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightRingDistal), Quaternion.Euler(4f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightLittleProximal), Quaternion.Euler(6f, 1f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightLittleIntermediate), Quaternion.Euler(5f, 0f, 0f));
+        RegisterBowFinger(animator.GetBoneTransform(HumanBodyBones.RightLittleDistal), Quaternion.Euler(4f, 0f, 0f));
     }
 
     private void CacheNamedMmdBones()
@@ -247,6 +267,22 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         rightLowerArm = rightLowerArm ?? Register(FindByName(transforms, "\u3072\u3058.R"));
         leftHand = leftHand ?? Register(FindByName(transforms, "\u624b\u9996.L"));
         rightHand = rightHand ?? Register(FindByName(transforms, "\u624b\u9996.R"));
+
+        RegisterBowFinger(FindByName(transforms, "\u89aa\u63070.R", "\u89aa\u6307\uff10.R"), Quaternion.Euler(4f, -5f, 2f));
+        RegisterBowFinger(FindByName(transforms, "\u89aa\u63071.R", "\u89aa\u6307\uff11.R"), Quaternion.Euler(6f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u89aa\u63072.R", "\u89aa\u6307\uff12.R"), Quaternion.Euler(4f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u4eba\u63071.R", "\u4eba\u6307\uff11.R"), Quaternion.Euler(8f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u4eba\u63072.R", "\u4eba\u6307\uff12.R"), Quaternion.Euler(7f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u4eba\u63073.R", "\u4eba\u6307\uff13.R"), Quaternion.Euler(5f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u4e2d\u63071.R", "\u4e2d\u6307\uff11.R"), Quaternion.Euler(8f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u4e2d\u63072.R", "\u4e2d\u6307\uff12.R"), Quaternion.Euler(7f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u4e2d\u63073.R", "\u4e2d\u6307\uff13.R"), Quaternion.Euler(5f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u85ac\u63071.R", "\u85ac\u6307\uff11.R"), Quaternion.Euler(7f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u85ac\u63072.R", "\u85ac\u6307\uff12.R"), Quaternion.Euler(6f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u85ac\u63073.R", "\u85ac\u6307\uff13.R"), Quaternion.Euler(4f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u5c0f\u63071.R", "\u5c0f\u6307\uff11.R"), Quaternion.Euler(6f, 1f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u5c0f\u63072.R", "\u5c0f\u6307\uff12.R"), Quaternion.Euler(5f, 0f, 0f));
+        RegisterBowFinger(FindByName(transforms, "\u5c0f\u63073.R", "\u5c0f\u6307\uff13.R"), Quaternion.Euler(4f, 0f, 0f));
     }
 
     private static Transform FindByName(IEnumerable<Transform> transforms, params string[] names)
@@ -298,6 +334,18 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         return poseBone;
     }
 
+    private void RegisterBowFinger(Transform bone, Quaternion bowFingerDelta)
+    {
+        var poseBone = Register(bone);
+        if (poseBone == null || rightBowFingerBones.Contains(poseBone))
+        {
+            return;
+        }
+
+        poseBone.BowFingerDelta = bowFingerDelta;
+        rightBowFingerBones.Add(poseBone);
+    }
+
     private void BuildNaturalPose()
     {
         if (!forceNaturalArmPose)
@@ -305,13 +353,17 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
             return;
         }
 
-        ApplyBaseAim(leftUpperArm, leftLowerArm, new Vector3(-0.28f, -0.96f, 0.05f));
-        ApplyBaseAim(rightUpperArm, rightLowerArm, new Vector3(0.28f, -0.96f, 0.05f));
-        ApplyBaseAim(leftLowerArm, leftHand, new Vector3(-0.12f, -0.98f, -0.12f));
-        ApplyBaseAim(rightLowerArm, rightHand, new Vector3(0.12f, -0.98f, -0.12f));
+        ApplyBaseAim(leftUpperArm, leftLowerArm, new Vector3(-0.36f, -0.9f, -0.2f));
+        ApplyBaseAim(rightUpperArm, rightLowerArm, new Vector3(0.36f, -0.9f, -0.2f));
+        ApplyBaseAim(leftLowerArm, leftHand, new Vector3(-0.22f, -0.92f, -0.3f));
+        ApplyBaseAim(rightLowerArm, rightHand, new Vector3(0.22f, -0.92f, -0.3f));
 
-        ApplyWaveAim(rightUpperArm, rightLowerArm, new Vector3(0.75f, 0.28f, 0.06f));
-        ApplyWaveAim(rightLowerArm, rightHand, new Vector3(0.2f, 0.98f, 0.05f));
+        ApplyWaveAim(rightUpperArm, rightLowerArm, new Vector3(0.82f, 0.18f, 0.18f));
+        ApplyWaveAim(rightLowerArm, rightHand, new Vector3(0.28f, 0.92f, 0.24f));
+        ApplyBowTransitAim(rightUpperArm, rightLowerArm, new Vector3(0.58f, -0.18f, 0.44f));
+        ApplyBowTransitAim(rightLowerArm, rightHand, new Vector3(0.2f, -0.18f, 0.96f));
+        ApplyBowAim(rightUpperArm, rightLowerArm, new Vector3(0.18f, -0.5f, 0.58f));
+        ApplyBowAim(rightLowerArm, rightHand, new Vector3(-0.2f, -0.2f, 0.92f));
     }
 
     private void ApplyBaseAim(PoseBone bone, PoseBone child, Vector3 targetDirectionInCharacterSpace)
@@ -332,6 +384,26 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         }
 
         bone.WaveDelta = BuildAimDelta(bone.Transform, child.Transform, targetDirectionInCharacterSpace, 1f);
+    }
+
+    private void ApplyBowAim(PoseBone bone, PoseBone child, Vector3 targetDirectionInCharacterSpace)
+    {
+        if (bone == null || child == null)
+        {
+            return;
+        }
+
+        bone.BowDelta = BuildAimDelta(bone.Transform, child.Transform, targetDirectionInCharacterSpace, 1f);
+    }
+
+    private void ApplyBowTransitAim(PoseBone bone, PoseBone child, Vector3 targetDirectionInCharacterSpace)
+    {
+        if (bone == null || child == null)
+        {
+            return;
+        }
+
+        bone.BowTransitDelta = BuildAimDelta(bone.Transform, child.Transform, targetDirectionInCharacterSpace, 1f);
     }
 
     private Quaternion BuildAimDelta(Transform bone, Transform child, Vector3 targetDirectionInCharacterSpace, float amount)
@@ -429,6 +501,7 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
 
         var rightUpperBase = rightUpperArm != null ? rightUpperArm.BaseDelta : Quaternion.identity;
         var rightLowerBase = rightLowerArm != null ? rightLowerArm.BaseDelta : Quaternion.identity;
+        var bowAmount = state == ActionState.Bow ? GetBowAmount() : 0f;
 
         switch (state)
         {
@@ -446,7 +519,17 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
                 ApplyNodOffsets(ref neckOffset, ref headOffset);
                 break;
             case ActionState.Bow:
-                ApplyBowOffsets(ref spineOffset, ref chestOffset, ref neckOffset, ref headOffset);
+                ApplyBowOffsets(
+                    ref spineOffset,
+                    ref chestOffset,
+                    ref neckOffset,
+                    ref headOffset,
+                    ref rightShoulderOffset,
+                    ref rightUpperArmOffset,
+                    ref rightLowerArmOffset,
+                    ref rightHandOffset,
+                    ref rightUpperBase,
+                    ref rightLowerBase);
                 break;
         }
 
@@ -463,6 +546,7 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         ApplyRotation(rightLowerArm, rightLowerBase, rightLowerArmOffset);
         ApplyRotation(leftHand, leftHand != null ? leftHand.BaseDelta : Quaternion.identity, leftHandOffset);
         ApplyRotation(rightHand, rightHand != null ? rightHand.BaseDelta : Quaternion.identity, rightHandOffset);
+        ApplyBowFingerRotations(bowAmount);
     }
 
     private void ApplyIdleOffsets(
@@ -539,7 +623,10 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         ref Quaternion lowerArmBase)
     {
         var lift = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(actionTime * 3.2f));
-        var wave = Mathf.Sin(actionTime * 8f) * 18f * lift;
+        var sideWave = Mathf.Sin(actionTime * 8f) * 14f * lift;
+        var wristSideWave = Mathf.Sin(actionTime * 8f + 0.35f) * 16f * lift;
+        var elbowOpen = 18f * lift;
+        var palmOut = -72f * lift;
 
         if (rightUpperArm != null)
         {
@@ -553,9 +640,9 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
 
         chestOffset *= Quaternion.Euler(0f, -3f * lift, -2f * lift);
         headOffset *= Quaternion.Euler(0f, -5f * lift, 2f * lift);
-        upperArmOffset *= Quaternion.Euler(0f, 0f, Mathf.Sin(actionTime * 4f) * 4f * lift);
-        lowerArmOffset *= Quaternion.Euler(0f, wave, 0f);
-        handOffset *= Quaternion.Euler(0f, wave * 1.4f, 0f);
+        upperArmOffset *= Quaternion.Euler(-4f * lift, 0f, Mathf.Sin(actionTime * 4f) * 3f * lift);
+        lowerArmOffset *= Quaternion.Euler(0f, 0f, elbowOpen + sideWave * 0.35f);
+        handOffset *= Quaternion.Euler(-4f * lift, palmOut, wristSideWave);
     }
 
     private void ApplyNodOffsets(ref Quaternion neckOffset, ref Quaternion headOffset)
@@ -565,13 +652,61 @@ public sealed class YaoguangProceduralActionController : MonoBehaviour
         headOffset *= Quaternion.Euler(nod, 0f, 0f);
     }
 
-    private void ApplyBowOffsets(ref Quaternion spineOffset, ref Quaternion chestOffset, ref Quaternion neckOffset, ref Quaternion headOffset)
+    private void ApplyBowOffsets(
+        ref Quaternion spineOffset,
+        ref Quaternion chestOffset,
+        ref Quaternion neckOffset,
+        ref Quaternion headOffset,
+        ref Quaternion rightShoulderOffset,
+        ref Quaternion rightUpperArmOffset,
+        ref Quaternion rightLowerArmOffset,
+        ref Quaternion rightHandOffset,
+        ref Quaternion rightUpperBase,
+        ref Quaternion rightLowerBase)
     {
-        var amount = Mathf.SmoothStep(0f, 1f, Mathf.PingPong(actionTime * 0.65f, 1f));
-        spineOffset *= Quaternion.Euler(14f * amount, 0f, 0f);
-        chestOffset *= Quaternion.Euler(10f * amount, 0f, 0f);
-        neckOffset *= Quaternion.Euler(-3f * amount, 0f, 0f);
-        headOffset *= Quaternion.Euler(-8f * amount, 0f, 0f);
+        var amount = GetBowAmount();
+        var routeBlend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(amount * 2f));
+        var settleBlend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((amount - 0.45f) / 0.55f));
+
+        if (rightUpperArm != null)
+        {
+            var routedBase = Quaternion.Slerp(rightUpperArm.BaseDelta, rightUpperArm.BowTransitDelta, routeBlend);
+            rightUpperBase = Quaternion.Slerp(routedBase, rightUpperArm.BowDelta, settleBlend);
+        }
+
+        if (rightLowerArm != null)
+        {
+            var routedBase = Quaternion.Slerp(rightLowerArm.BaseDelta, rightLowerArm.BowTransitDelta, routeBlend);
+            rightLowerBase = Quaternion.Slerp(routedBase, rightLowerArm.BowDelta, settleBlend);
+        }
+
+        spineOffset *= Quaternion.Euler(24f * amount, 0f, 0f);
+        chestOffset *= Quaternion.Euler(16f * amount, 0f, 0f);
+        neckOffset *= Quaternion.Euler(-6f * amount, 0f, 0f);
+        headOffset *= Quaternion.Euler(-12f * amount, 0f, 0f);
+        rightShoulderOffset *= Quaternion.Euler(4f * amount, -6f * amount, -8f * amount);
+        rightUpperArmOffset *= Quaternion.Euler(1f * amount, -3f * amount, -4f * amount);
+        rightLowerArmOffset *= Quaternion.Euler(2f * amount, 0f, 2f * amount);
+        rightHandOffset *= Quaternion.Euler(0f, -2f * amount, -1f * amount);
+    }
+
+    private float GetBowAmount()
+    {
+        return Mathf.SmoothStep(0f, 1f, Mathf.PingPong(actionTime * 0.55f, 1f));
+    }
+
+    private void ApplyBowFingerRotations(float amount)
+    {
+        if (rightBowFingerBones.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var fingerBone in rightBowFingerBones)
+        {
+            var curl = Quaternion.Slerp(Quaternion.identity, fingerBone.BowFingerDelta, amount);
+            ApplyRotation(fingerBone, Quaternion.identity, curl);
+        }
     }
 
     private void ApplyRotation(PoseBone bone, Quaternion baseDelta, Quaternion overlayOffset)
