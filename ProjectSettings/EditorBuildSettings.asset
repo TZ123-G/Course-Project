@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/CourseDesignScene.unity
+    guid: 334a6f02e6f246c89f1904ab3a9fd2c8
   m_configObjects: {}
