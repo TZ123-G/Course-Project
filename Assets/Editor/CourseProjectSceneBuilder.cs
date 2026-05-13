@@ -31,7 +31,7 @@ public static class CourseProjectSceneBuilder
         EnsureComponent<YaoguangFaceController>(character);
         EnsureComponent<YaoguangLipSyncDriver>(character);
         EnsureComponent<YaoguangExpressionController>(character);
-        EnsureComponent<YaoguangProceduralActionController>(character);
+        EnsureComponent<YaoguangProceduralActionController>(character).BindCharacterRoot(character.transform);
         EnsureComponent<YaoguangVoiceCommandController>(character);
         EnsureComponent<ConvaiVoiceBridge>(character);
 
