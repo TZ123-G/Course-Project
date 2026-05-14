@@ -24,10 +24,13 @@ public sealed class YaoguangExpressionController : MonoBehaviour
 
     private readonly Dictionary<string, float> currentWeights = new Dictionary<string, float>();
     private readonly Dictionary<string, float> targetWeights = new Dictionary<string, float>();
+    private readonly Dictionary<string, float> performanceHappyWeights = new Dictionary<string, float>();
     private Expression currentExpression;
     private string blinkShape;
     private float blinkClock;
     private float nextBlinkTime;
+    private float currentPerformanceHappyWeight;
+    private float targetPerformanceHappyWeight;
 
     public Expression CurrentExpression => currentExpression;
 
@@ -69,8 +72,7 @@ public sealed class YaoguangExpressionController : MonoBehaviour
         switch (expression)
         {
             case Expression.Happy:
-                AddTarget(90f, "笑い", "笑い2", "喜び", "喜び2", "にやり");
-                AddTarget(35f, "口角上げ");
+                AddHappyTargets(targetWeights, 1f);
                 break;
             case Expression.Angry:
                 AddTarget(95f, "怒り", "怒った", "怒った2", "怒");
@@ -100,6 +102,11 @@ public sealed class YaoguangExpressionController : MonoBehaviour
         SetExpression(Expression.Neutral);
     }
 
+    public void SetPerformanceHappyWeight(float weight)
+    {
+        targetPerformanceHappyWeight = Mathf.Clamp(weight, 0f, 100f);
+    }
+
     private void UpdateExpressionWeights()
     {
         if (faceController == null)
@@ -121,8 +128,14 @@ public sealed class YaoguangExpressionController : MonoBehaviour
             }
 
             currentWeights[shapeName] = next;
-            faceController.SetExpressionWeight(shapeName, next);
         }
+
+        currentPerformanceHappyWeight = Mathf.Lerp(
+            currentPerformanceHappyWeight,
+            targetPerformanceHappyWeight,
+            Time.deltaTime * transitionSpeed);
+        RebuildPerformanceHappyWeights();
+        ApplyExpressionLayers();
     }
 
     private void UpdateBlink()
@@ -152,6 +165,17 @@ public sealed class YaoguangExpressionController : MonoBehaviour
 
     private void AddTarget(float weight, params string[] candidates)
     {
+        AddTarget(targetWeights, weight, candidates);
+    }
+
+    private void AddHappyTargets(IDictionary<string, float> layer, float scale)
+    {
+        AddTarget(layer, 90f * scale, "笑い", "笑い2", "喜び", "喜び2", "にやり");
+        AddTarget(layer, 35f * scale, "口角上げ");
+    }
+
+    private void AddTarget(IDictionary<string, float> layer, float weight, params string[] candidates)
+    {
         if (faceController == null)
         {
             return;
@@ -160,7 +184,23 @@ public sealed class YaoguangExpressionController : MonoBehaviour
         var shapeName = faceController.FindFirstAvailable(candidates);
         if (!string.IsNullOrEmpty(shapeName))
         {
-            targetWeights[shapeName] = weight;
+            layer[shapeName] = weight;
+        }
+    }
+
+    private void RebuildPerformanceHappyWeights()
+    {
+        performanceHappyWeights.Clear();
+        AddHappyTargets(performanceHappyWeights, currentPerformanceHappyWeight / 100f);
+    }
+
+    private void ApplyExpressionLayers()
+    {
+        foreach (var shapeName in SnapshotKeys(currentWeights, performanceHappyWeights))
+        {
+            currentWeights.TryGetValue(shapeName, out var expressionWeight);
+            performanceHappyWeights.TryGetValue(shapeName, out var performanceWeight);
+            faceController.SetExpressionWeight(shapeName, Mathf.Max(expressionWeight, performanceWeight));
         }
     }
 

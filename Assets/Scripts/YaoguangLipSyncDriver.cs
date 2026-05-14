@@ -22,6 +22,8 @@ public sealed class YaoguangLipSyncDriver : MonoBehaviour
     [SerializeField] private YaoguangFaceController faceController;
     [SerializeField, Range(0.1f, 2f)] private float mouthIntensity = 1f;
     [SerializeField, Range(1f, 30f)] private float smoothing = 14f;
+    [SerializeField, Range(0.01f, 0.35f)] private float speakingThreshold = 0.06f;
+    [SerializeField, Range(1f, 20f)] private float speechSmoothing = 8f;
 
     [Header("Microphone")]
     [SerializeField] private int microphoneLengthSeconds = 2;
@@ -34,6 +36,13 @@ public sealed class YaoguangLipSyncDriver : MonoBehaviour
     private string currentMicrophone;
     private VisemeShapes visemes;
     private VisemeState current;
+    private bool activeSourceIsPlaying;
+
+    public bool IsSpeaking => activeSourceIsPlaying && SmoothedSpeechAmount >= speakingThreshold;
+
+    public float SpeechLoudness { get; private set; }
+
+    public float SmoothedSpeechAmount { get; private set; }
 
     public LipSyncMode Mode
     {
@@ -74,7 +83,10 @@ public sealed class YaoguangLipSyncDriver : MonoBehaviour
     private void Update()
     {
         var source = GetActiveAudioSource();
-        var target = source != null && source.isPlaying ? AnalyzeAudio(source) : default;
+        activeSourceIsPlaying = source != null && source.isPlaying;
+        var target = activeSourceIsPlaying ? AnalyzeAudio(source) : default;
+        SpeechLoudness = target.Loudness;
+        SmoothedSpeechAmount = Mathf.Lerp(SmoothedSpeechAmount, SpeechLoudness, Time.deltaTime * speechSmoothing);
         current = VisemeState.Lerp(current, target, Time.deltaTime * smoothing);
         ApplyVisemes(current);
     }
@@ -188,6 +200,7 @@ public sealed class YaoguangLipSyncDriver : MonoBehaviour
 
         return new VisemeState
         {
+            Loudness = loudness,
             A = loudness * Mathf.Clamp01(0.55f + low * 0.75f - high * 0.25f),
             I = loudness * Mathf.Clamp01(high * 1.15f),
             U = loudness * Mathf.Clamp01(low * 0.95f),
@@ -259,6 +272,7 @@ public sealed class YaoguangLipSyncDriver : MonoBehaviour
 
     private struct VisemeState
     {
+        public float Loudness;
         public float A;
         public float I;
         public float U;
@@ -270,6 +284,7 @@ public sealed class YaoguangLipSyncDriver : MonoBehaviour
         {
             return new VisemeState
             {
+                Loudness = Mathf.Lerp(from.Loudness, to.Loudness, t),
                 A = Mathf.Lerp(from.A, to.A, t),
                 I = Mathf.Lerp(from.I, to.I, t),
                 U = Mathf.Lerp(from.U, to.U, t),

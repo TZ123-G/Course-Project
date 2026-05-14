@@ -42,8 +42,7 @@ public sealed class YaoguangFaceController : MonoBehaviour
 
         foreach (var skinnedMeshRenderer in renderers)
         {
-            var mesh = skinnedMeshRenderer.sharedMesh;
-            if (mesh == null)
+            if (!TryGetValidBlendShapeMesh(skinnedMeshRenderer, out var mesh))
             {
                 continue;
             }
@@ -130,13 +129,35 @@ public sealed class YaoguangFaceController : MonoBehaviour
     {
         EnsureBindings();
 
+        var shouldRebuildBindings = false;
         foreach (var pair in bindings)
         {
+            var binding = pair.Value;
+            if (!TryGetValidBlendShapeMesh(binding.Renderer, out var mesh)
+                || binding.Index < 0
+                || binding.Index >= mesh.blendShapeCount)
+            {
+                shouldRebuildBindings = true;
+                continue;
+            }
+
             var targetWeight = 0f;
             targetWeight = Mathf.Max(targetWeight, GetLayerWeight(expressionWeights, pair.Key));
             targetWeight = Mathf.Max(targetWeight, GetLayerWeight(lipWeights, pair.Key));
             targetWeight = Mathf.Max(targetWeight, GetLayerWeight(blinkWeights, pair.Key));
-            pair.Value.Renderer.SetBlendShapeWeight(pair.Value.Index, Mathf.Clamp(targetWeight, 0f, MaxWeight));
+            try
+            {
+                binding.Renderer.SetBlendShapeWeight(binding.Index, Mathf.Clamp(targetWeight, 0f, MaxWeight));
+            }
+            catch (MissingReferenceException)
+            {
+                shouldRebuildBindings = true;
+            }
+        }
+
+        if (shouldRebuildBindings)
+        {
+            RebuildBindings();
         }
     }
 
@@ -169,6 +190,26 @@ public sealed class YaoguangFaceController : MonoBehaviour
     private static float GetLayerWeight(IReadOnlyDictionary<string, float> layer, string shapeName)
     {
         return layer.TryGetValue(shapeName, out var weight) ? weight : 0f;
+    }
+
+    private static bool TryGetValidBlendShapeMesh(SkinnedMeshRenderer skinnedMeshRenderer, out Mesh mesh)
+    {
+        mesh = null;
+        if (skinnedMeshRenderer == null)
+        {
+            return false;
+        }
+
+        try
+        {
+            mesh = skinnedMeshRenderer.sharedMesh;
+            return mesh != null && mesh.blendShapeCount > 0;
+        }
+        catch (MissingReferenceException)
+        {
+            mesh = null;
+            return false;
+        }
     }
 
     public readonly struct BlendShapeBinding

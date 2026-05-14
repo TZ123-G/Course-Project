@@ -7,7 +7,7 @@ public sealed class CourseDemoUI : MonoBehaviour
     private const int ButtonWidth = 210;
     private const int ButtonHeight = 32;
     private const int Gap = 8;
-    private const int ButtonCount = 15;
+    private const int ButtonCount = 16;
     private const int SectionGapCount = 3;
     private const int PanelHeight = 44 + ButtonCount * ButtonHeight + (ButtonCount - 1) * Gap + SectionGapCount * Gap + 16;
 
@@ -16,8 +16,10 @@ public sealed class CourseDemoUI : MonoBehaviour
     [SerializeField] private YaoguangProceduralActionController actionController;
     [SerializeField] private ConvaiVoiceBridge convaiVoiceBridge;
     [SerializeField] private CourseCameraViewController cameraViewController;
+    [SerializeField] private YaoguangConversationLogUI conversationLogUI;
 
     private Rect panelRect = new Rect(4f, 26f, PanelWidth, PanelHeight);
+    private bool convaiTalkHeld;
 
     private void Awake()
     {
@@ -26,6 +28,32 @@ public sealed class CourseDemoUI : MonoBehaviour
         if (actionController == null) actionController = FindObjectOfType<YaoguangProceduralActionController>();
         if (convaiVoiceBridge == null) convaiVoiceBridge = FindObjectOfType<ConvaiVoiceBridge>();
         if (cameraViewController == null) cameraViewController = FindObjectOfType<CourseCameraViewController>();
+        if (conversationLogUI == null) conversationLogUI = FindObjectOfType<YaoguangConversationLogUI>();
+        if (conversationLogUI == null) conversationLogUI = gameObject.AddComponent<YaoguangConversationLogUI>();
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.T))
+        {
+            convaiVoiceBridge?.BeginConvaiTalk();
+            convaiTalkHeld = true;
+        }
+
+        if (Input.GetKeyUp(KeyCode.T))
+        {
+            convaiVoiceBridge?.EndConvaiTalk();
+            convaiTalkHeld = false;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (convaiTalkHeld)
+        {
+            convaiVoiceBridge?.EndConvaiTalk();
+            convaiTalkHeld = false;
+        }
     }
 
     private void OnGUI()
@@ -71,8 +99,30 @@ public sealed class CourseDemoUI : MonoBehaviour
         if (GUI.Button(new Rect(x, y, ButtonWidth, ButtonHeight), "Toggle View")) cameraViewController?.ToggleView();
         y += ButtonHeight + Gap;
         if (GUI.Button(new Rect(x, y, ButtonWidth, ButtonHeight), "Apply Voice Hook")) convaiVoiceBridge?.ApplyCustomVoiceSettings();
+        y += ButtonHeight + Gap;
+        DrawConvaiTalkButton(new Rect(x, y, ButtonWidth, ButtonHeight));
 
         GUI.DragWindow(new Rect(0f, 0f, panelRect.width, 28f));
+    }
+
+    private void DrawConvaiTalkButton(Rect rect)
+    {
+        var currentEvent = Event.current;
+        var mouseOverButton = rect.Contains(currentEvent.mousePosition);
+        if (currentEvent.type == EventType.MouseDown && currentEvent.button == 0 && mouseOverButton)
+        {
+            convaiVoiceBridge?.BeginConvaiTalk();
+            convaiTalkHeld = true;
+            currentEvent.Use();
+        }
+        else if (convaiTalkHeld && currentEvent.type == EventType.MouseUp && currentEvent.button == 0)
+        {
+            convaiVoiceBridge?.EndConvaiTalk();
+            convaiTalkHeld = false;
+            currentEvent.Use();
+        }
+
+        GUI.Button(rect, convaiTalkHeld ? "Recording... Release" : "Hold Convai Talk");
     }
 
     private void ClampPanelToScreen()

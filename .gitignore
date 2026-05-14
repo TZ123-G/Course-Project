@@ -7,6 +7,10 @@
 /Logs/
 /UserSettings/
 
+# Local Convai credentials
+/Assets/Resources/ConvaiAPIKey.asset
+/Assets/Resources/ConvaiAPIKey.asset.meta
+
 # Unity generated files
 *.csproj
 *.sln

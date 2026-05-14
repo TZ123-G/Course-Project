@@ -34,6 +34,7 @@ public static class CourseProjectSceneBuilder
         EnsureComponent<YaoguangProceduralActionController>(character).BindCharacterRoot(character.transform);
         EnsureComponent<YaoguangVoiceCommandController>(character);
         EnsureComponent<ConvaiVoiceBridge>(character);
+        EnsureComponent<YaoguangSpeechPerformanceController>(character);
 
         CreateMainCamera();
         CreateFaceCamera();
@@ -43,6 +44,7 @@ public static class CourseProjectSceneBuilder
         runtime.AddComponent<CourseRenderQualityBootstrap>();
         runtime.AddComponent<CourseCameraViewController>();
         runtime.AddComponent<CourseDemoUI>();
+        runtime.AddComponent<YaoguangConversationLogUI>();
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         AddSceneToBuildSettings(ScenePath);
